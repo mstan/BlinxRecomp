@@ -37,6 +37,8 @@ target_include_directories(blinx_cheats_contract PRIVATE "${XBOXLLE_ROOT}/pilots
 foreach(mode off time more infinite both)
   add_test(NAME blinx_cheats_${mode} COMMAND blinx_cheats_contract ${mode})
 endforeach()
+add_test(NAME blinx_cheats_memory_host COMMAND blinx_cheats_contract memory-host
+  "${CMAKE_CURRENT_BINARY_DIR}/empty-visual.plan")
 add_test(NAME blinx_cheats_rejects_invalid COMMAND blinx_cheats_contract invalid)
 set_tests_properties(blinx_cheats_rejects_invalid PROPERTIES
   PASS_REGULAR_EXPRESSION "TITLE MOD STOP\\] invalid Blinx cheat selection")
