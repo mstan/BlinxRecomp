@@ -80,9 +80,13 @@ int main(int argc,char **argv)
     struct PilotTitleModHost host={PILOT_TITLE_MOD_ABI,
         "e6b7cd8a5527dd001e05bb3e881d9b24ffc58824ff67def394215ddbc8009249",read_data,write_data};
     host.invoke=invoke;host.write_image=write_image;
-    const char *mode=argc==2?argv[1]:"";
-    setenv_value("BLINX_MOD_PLAN","");setenv_value("XLLE_PILOT_MOD_PLAN","");
-    setenv_value("XLLE_PILOT_TITLE_MOD_NO_TIME_LIMIT",!strcmp(mode,"time") || !strcmp(mode,"locked")?"1":"0");
+    const char *mode=argc>=2?argv[1]:"";
+    if(!strcmp(mode,"memory-host")) {
+        CHECK(argc==3);FILE *file=fopen(argv[2],"wb");CHECK(file);
+        fprintf(file,"xlle-mod-plan 2\nidentity %s\nend\n",host.xbe_sha256);CHECK(!fclose(file));
+    }
+    setenv_value("BLINX_MOD_PLAN","");setenv_value("XLLE_PILOT_MOD_PLAN",argc==3?argv[2]:"");
+    setenv_value("XLLE_PILOT_TITLE_MOD_NO_TIME_LIMIT",!strcmp(mode,"time") || !strcmp(mode,"locked") || !strcmp(mode,"memory-host")?"1":"0");
     setenv_value("XLLE_PILOT_TITLE_MOD_MORE_STOCK",!strcmp(mode,"more") || !strcmp(mode,"both")?"1":!strcmp(mode,"invalid")?"2":"0");
     setenv_value("XLLE_PILOT_TITLE_MOD_INFINITE_TIME_CONTROLS",!strcmp(mode,"infinite") || !strcmp(mode,"both")?"1":"0");
     base();
@@ -90,7 +94,7 @@ int main(int argc,char **argv)
     if(!strcmp(mode,"off")){CHECK(!mod);return 0;}
     CHECK(mod && mod->abi==PILOT_TITLE_MOD_ABI && mod->function && !mod->transform && !mod->draw && !mod->present);
     if(!strcmp(mode,"locked")){rdata_locked=1;frame();return 0;} /* Must stop: WILL_FAIL. */
-    if(!strcmp(mode,"time")) {
+    if(!strcmp(mode,"time") || !strcmp(mode,"memory-host")) {
         frame();
         CHECK(getf(0x1c960c)>1e38f && getf(0x1c9608)>1e38f);
         frame();CHECK(getf(0x1c960c)>1e38f); /* Idempotent after the first frame. */

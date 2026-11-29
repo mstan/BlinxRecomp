@@ -321,8 +321,8 @@ static const struct PilotTitleMod *visual_open(const struct PilotTitleModHost *a
             if(literal!=0xbfaaaaab)fail("Blinx projection call-site guard differs");
         }
         if(plan.options.frame_mode && !host->frame_scope)fail("frame-rate scope callback is unavailable");
-        if(!host->visual_mods || !host->visual_mods(&plan.options))fail("visual mod options are unsupported by this build/profile");
         if(!plan.operations)return NULL;
+        if(!host->visual_mods || !host->visual_mods(&plan.options))fail("visual mod options are unsupported by this build/profile");
         numerator=plan.options.aspect_numerator;denominator=plan.options.aspect_denominator;adaptive=plan.adaptive;
         frame_mode=plan.options.frame_mode;
         if(wide && !host->presentation(numerator,denominator,720))fail("unsupported visual mod presentation");
