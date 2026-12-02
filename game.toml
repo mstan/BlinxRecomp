@@ -6,7 +6,7 @@ xbe_sha256 = "e6b7cd8a5527dd001e05bb3e881d9b24ffc58824ff67def394215ddbc8009249"
 
 [framework]
 repository = "https://github.com/mstan/xboxllr"
-revision = "d7cd8481f5d322e378ebd34dbba765df7429d613"
+revision = "9882153a311a5134802760c3a5bc74c71b16b234"
 directory = "xboxlle"
 
 [launcher]
@@ -63,7 +63,6 @@ poll_waits = "poll-waits.json"
 PILOT_NATIVE_OPTIMIZATION = "OPTIMIZED"
 PILOT_MEDIA = "INSTALLED"
 PILOT_CACHE = "NATIVE"
-PILOT_CPU_PROBE = "NATIVE"
 PILOT_RENDERER = "D3D11"
 PILOT_D3D_DONOR = "PHOBOS"
 PILOT_AUDIO = "NATIVE"
@@ -80,14 +79,9 @@ PILOT_INPUT = "NATIVE"
 
 # Fast native gameplay, independently selected from the retained LLE modes.
 [modes.play]
-PILOT_INPUT_REPLAY_OWNER = "ON"
 PILOT_SESSION_PAGE_OWNER = "OFF"
-PILOT_GPU_MOVIE_UPLOAD = "ON"
 PILOT_AUDIO_DORMANT_OWNER = "OFF"
-PILOT_DSP_GRAPH_OWNER = "ON"
-PILOT_DSP_DMA = "ON"
 PILOT_NATIVE_IPO = "ON"
-PILOT_NATIVE_POLL_WAIT = "ON"
 PILOT_INPUT = "NATIVE"
 PILOT_SCHEDULING = "NATIVE"
 PILOT_CALENDAR = "HLE"
@@ -122,11 +116,7 @@ PILOT_CACHE = "ORIGINAL"
 PILOT_FILES_TITLE_ROOT = '\Device\Harddisk0\Partition1\Titles\4D530013'
 
 [runtime]
-XLLE_PILOT_INPUT_REPLAY_OWNER = "1"
 XLLE_PILOT_SESSION_PAGE_OWNER = "0"
-XLLE_PILOT_GPU_MOVIE_UPLOAD = "1"
-XLLE_PILOT_DSP_GRAPH_OWNER = "1"
-XLLE_PILOT_DSP_DMA = "1"
 # Qualified R03 package; other titles retain the byte fallback.
 XLLE_PILOT_RESOURCE_MIRROR_OWNER = "0"
 XLLE_PILOT_RAM_CACHE = "1"
