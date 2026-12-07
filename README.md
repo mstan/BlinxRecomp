@@ -65,9 +65,8 @@ changes hearts. [Detailed behavior and validation](docs/CHEATS.md).
 1. Extract the entire Windows beta ZIP into a writable folder and open
    **Start Game.exe**. The launcher, Python and runtime DLLs are included.
    On Linux, make the AppImage executable and run it.
-2. Choose **Skip** in the optional console-files setup for a new local console
-   identity and automatic private save folders. No BIOS, kernel dump, EEPROM
-   or large HDD image is needed for new local play.
+2. New local play creates its console identity and private save folders
+   automatically. Existing console and save inputs are available in **Settings**.
 3. Select your supported NTSC-U `.iso`, `.xiso` or extracted `default.xbe`.
    Disc images import once with progress and Cancel, then reuse `data/discs`.
    An extracted XBE needs its complete game asset folder beside it.

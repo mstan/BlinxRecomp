@@ -1,18 +1,24 @@
-[game]
+schema = "xboxllr.native-title.v1"
+
+[title]
+id = "blinx"
+executable = "BlinxRecomp"
 name = "Blinx: The Time Sweeper"
 region = "NTSC-U"
-title_id = "4D530013"
+game_id = "4D530013"
 xbe_sha256 = "e6b7cd8a5527dd001e05bb3e881d9b24ffc58824ff67def394215ddbc8009249"
 
 [framework]
 repository = "https://github.com/mstan/xboxllr"
-revision = "9882153a311a5134802760c3a5bc74c71b16b234"
+revision = "866aac0b7410aea12d00cd31ce3a0b8511f83c0a"
 directory = "xboxlle"
 
 [launcher]
 ui_revision = "9d9c41e6b0ff80d5efe3960a1b7c7eaad36eac07"
 # Modes become selectable only after shared and title-specific qualification.
 frame_modes = ["interpolated"]
+boxart = "assets/launcher/boxart.png"
+artwork_notice = "assets/launcher/NOTICE.md"
 
 [launcher.defaults."blinx.enhancement.widescreen/widescreen"]
 enabled = true
@@ -45,6 +51,10 @@ enabled = true
 enabled = true
 
 [mods]
+registry = "src/mods/widescreen.c"
+widescreen_manifest = "mods/preloaded/packages/blinx.enhancement.widescreen/1.0.0/manifest.toml"
+widescreen_package = "blinx.enhancement.widescreen"
+widescreen_plugin = "blinx.widescreen"
 # Trusted title mods compiled into src/mods/widescreen.c.
 switches = [
   { manifest = "mods/preloaded/packages/blinx.enhancement.blur-removal/1.0.0/manifest.toml", package = "blinx.enhancement.blur-removal", feature = "blur-removal", key = "BLUR_REMOVAL" },
@@ -54,71 +64,36 @@ switches = [
 ]
 
 [generation]
+profile = "config/revisions/ntsc-u/bindings.json"
+seeds = ["config/revisions/ntsc-u/seeds.json"]
+function_extents = "config/revisions/ntsc-u/function-extents.json"
+unit_max_functions = 64
+unit_max_bytes = 524288
 donor_revision = "63f18f0334fbd8c00313c4bb565accf00627a4fd"
 data_sections = "MDL*,MAP[0-9]*"
 bindings = ["media", "cache", "d3d", "jump", "cpu", "input", "audio", "title"]
-poll_waits = "poll-waits.json"
+poll_waits = "config/revisions/ntsc-u/poll-waits.json"
 
 [build]
-PILOT_NATIVE_OPTIMIZATION = "OPTIMIZED"
 PILOT_MEDIA = "INSTALLED"
 PILOT_CACHE = "NATIVE"
 PILOT_RENDERER = "D3D11"
 PILOT_D3D_DONOR = "PHOBOS"
 PILOT_AUDIO = "NATIVE"
 PILOT_AUDIO_BACKEND = "XAUDIO2_DSP"
-PILOT_CALENDAR = "LLE"
-PILOT_IO_DEVICE = "LLE"
+PILOT_CALENDAR = "HLE"
+PILOT_IO_DEVICE = "OFF"
 PILOT_USB = "OFF"
 PILOT_DISPLAY = "NATIVE"
 PILOT_MEMORY = "NATIVE"
 PILOT_FILES = "NATIVE"
-
-[modes.attract]
-PILOT_INPUT = "NATIVE"
-
-# Fast native gameplay, independently selected from the retained LLE modes.
-[modes.play]
 PILOT_SESSION_PAGE_OWNER = "OFF"
 PILOT_AUDIO_DORMANT_OWNER = "OFF"
-PILOT_NATIVE_IPO = "ON"
 PILOT_INPUT = "NATIVE"
 PILOT_SCHEDULING = "NATIVE"
-PILOT_CALENDAR = "HLE"
-PILOT_IO_DEVICE = "OFF"
-PILOT_USB = "OFF"
-
-[modes.input-lle]
-PILOT_INPUT = "ORIGINAL"
-PILOT_USB = "LLE"
-
-[modes.display-lle]
-PILOT_INPUT = "NATIVE"
-PILOT_USB = "LLE"
-PILOT_DISPLAY = "LLE"
-
-[modes.input-display-lle]
-PILOT_INPUT = "ORIGINAL"
-PILOT_USB = "LLE"
-PILOT_DISPLAY = "LLE"
-
-[modes.memory-lle]
-PILOT_INPUT = "NATIVE"
-PILOT_USB = "LLE"
-PILOT_MEMORY = "LLE"
-
-[modes.files-lle]
-PILOT_INPUT = "NATIVE"
-PILOT_USB = "LLE"
-PILOT_MEMORY = "LLE"
-PILOT_FILES = "LLE"
-PILOT_CACHE = "ORIGINAL"
-PILOT_FILES_TITLE_ROOT = '\Device\Harddisk0\Partition1\Titles\4D530013'
 
 [runtime]
 XLLE_PILOT_SESSION_PAGE_OWNER = "0"
-# Qualified R03 package; other titles retain the byte fallback.
-XLLE_PILOT_RESOURCE_MIRROR_OWNER = "0"
 XLLE_PILOT_RAM_CACHE = "1"
 XLLE_PILOT_GUEST_SCHEDULER = "1"
 XLLE_PILOT_DEFER_STREAM_UPLOAD = "1"

@@ -7,8 +7,8 @@ Read README.md and game.toml first. Global owner instructions still apply.
 - Use SemVer starting at 0.5.0: `v0.5.0` tags and matching release/asset labels.
   Keep the early beta notice and preserve explicit saved player settings.
 
-- Game identity, revision metadata, seeds, input replays and build/launch glue
-  belong here. Shared CPU, kernel, hardware, renderer, audio and service code
+- Game identity, revision metadata, seeds, input replays and title hook bodies
+  belong here. Use the engine build, launcher and packaging tools. Shared CPU, kernel, hardware, renderer, audio and service code
   belongs in the xboxlle framework. Prefer the sibling framework worktree for
   changes, commit there, then update this submodule and game.toml together.
 - The framework is pinned to a tested commit. Do not silently follow a branch.
