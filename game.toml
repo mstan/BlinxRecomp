@@ -10,11 +10,11 @@ xbe_sha256 = "e6b7cd8a5527dd001e05bb3e881d9b24ffc58824ff67def394215ddbc8009249"
 
 [framework]
 repository = "https://github.com/mstan/xboxllr"
-revision = "748c93e2b57a0b5ba72a0abdcc462c457a721f00"
+revision = "99e4c624c5a97f78c0f4f67174ae5b0344546525"
 directory = "xboxlle"
 
 [launcher]
-ui_revision = "9d9c41e6b0ff80d5efe3960a1b7c7eaad36eac07"
+ui_revision = "4e2f37ef7f8d2a998ebac22887ab2571427932ef"
 # Modes become selectable only after shared and title-specific qualification.
 frame_modes = ["interpolated"]
 boxart = "assets/launcher/boxart.png"
