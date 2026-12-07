@@ -10,7 +10,7 @@ xbe_sha256 = "e6b7cd8a5527dd001e05bb3e881d9b24ffc58824ff67def394215ddbc8009249"
 
 [framework]
 repository = "https://github.com/mstan/xboxllr"
-revision = "67ebb140d24cbc37747ced4255fb241f514a00ce"
+revision = "ae17ce0d0d6fd53d991b7e0752f086b9076afd99"
 directory = "xboxlle"
 
 [launcher]
