@@ -4,17 +4,23 @@ These are plan/registry contracts. A mock host accepting a future frame mode
 does not qualify an actual game-timing implementation.
 """
 import argparse
-import importlib.util
+import sys
 from pathlib import Path
 import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('blinx_visual_mods', ROOT / 'tools/mods.py')
-mods = importlib.util.module_from_spec(spec);spec.loader.exec_module(mods)
 
 
 def run(binary, framework):
+    sys.path.insert(0,str(framework/'tools'))
+    import native_title
+    import native_visual_mods
+    source,data=native_title.definition(ROOT/'game.toml')
+    # This static registry fixture deliberately admits both presentation values.
+    data['launcher']['frame_modes']=['interpolated','actual']
+    def resolve(path,**options):
+        return native_visual_mods.resolve(source,data,path,**options)
     with tempfile.TemporaryDirectory() as d:
         path = Path(d) / 'resolved.plan'
         profiles = [dict(height=h) for h in (1080, 1440, 1800, 2160)] + [
@@ -22,22 +28,22 @@ def run(binary, framework):
             dict(height=1080, supersample=3), dict(supersample=4), dict(frame_mode='interpolated', frame_rate=60),
             dict(frame_mode='interpolated', frame_rate=120), dict(frame_mode='actual', frame_rate=60)]
         for options in profiles:
-            mods.resolve_visual(path, framework=framework, aspect='21:9', **options)
+            resolve(path, aspect='21:9', **options)
             subprocess.run([str(binary), str(path)], check=True)
-        mods.resolve_visual(path, framework=framework, aspect='adaptive', height=1080,
+        resolve(path, aspect='adaptive', height=1080,
                             supersample=2, antialiasing='fxaa', anisotropy=8,
                             frame_mode='interpolated', frame_rate=60)
         for transport in ('--legacy-plan', '--common-priority'):
             subprocess.run([str(binary), str(path), transport], check=True)
-        mods.resolve_visual(path, framework=framework, height=1080)
+        resolve(path, height=1080)
         subprocess.run([str(binary), str(path), '--quality-only'], check=True)
-        mods.resolve_visual(path, framework=framework, frame_mode='interpolated')
+        resolve(path, frame_mode='interpolated')
         subprocess.run([str(binary), str(path), '--frame-only'], check=True)
         before = path.read_bytes()
         for options in (dict(height=999), dict(supersample=0), dict(anisotropy=3), dict(frame_mode='both'),
                         dict(aspect='32:9', height=2160, supersample=3), dict(height=True)):
             try:
-                mods.resolve_visual(path, framework=framework, **options)
+                resolve(path, **options)
             except ValueError:
                 pass
             else:
