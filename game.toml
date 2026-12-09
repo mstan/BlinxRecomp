@@ -10,7 +10,7 @@ xbe_sha256 = "e6b7cd8a5527dd001e05bb3e881d9b24ffc58824ff67def394215ddbc8009249"
 
 [framework]
 repository = "https://github.com/mstan/xboxllr"
-revision = "cfc72fe444985c791677007103abe7b2d20e5fc3"
+revision = "a103bccc8dac5423f78c92ab1618692ef5fca6fc"
 directory = "xboxlle"
 
 [launcher]
@@ -71,7 +71,7 @@ unit_max_functions = 64
 unit_max_bytes = 524288
 donor_revision = "63f18f0334fbd8c00313c4bb565accf00627a4fd"
 data_sections = "MDL*,MAP[0-9]*"
-bindings = ["media", "cache", "d3d", "jump", "cpu", "input", "audio", "title"]
+bindings = ["media", "cache", "d3d", "jump", "cpu", "input", "audio", "title", "movie"]
 poll_waits = "config/revisions/ntsc-u/poll-waits.json"
 
 [build]

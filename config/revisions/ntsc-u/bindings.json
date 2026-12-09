@@ -427,6 +427,63 @@
           ]
         }
       ]
+    },
+    "movie": {
+      "adapter": "cri-mpeg1-picture-v1",
+      "calls": {
+        "header": {
+          "address": 1140016,
+          "bytes": 392,
+          "sha256": "0640cf715e3fd79f8e0723a575180bbc3907b1a151bb6830603876ca15ac7370"
+        },
+        "picture": {
+          "address": 1133744,
+          "bytes": 192,
+          "sha256": "7f190633fc6f1f00d3a27a1c579d43aaa319353abea99ef33de65e308492dc71"
+        },
+        "start": {
+          "address": 1107440,
+          "bytes": 72,
+          "sha256": "9c43b43138827df9d492019e6cbb5f9bb601175e122275c420bb2090831dd278"
+        },
+        "stop": {
+          "address": 1106416,
+          "bytes": 69,
+          "sha256": "9816ca997ca181ea0f447f6619d90aa28606ca412553d22252aa4c03dbd352e0"
+        },
+        "get_frame": {
+          "address": 1078944,
+          "bytes": 242,
+          "sha256": "f1379bf9b8442dd196fef3342e630dece39d49194eef681db161be60004b0888"
+        },
+        "release_frame": {
+          "address": 1078224,
+          "bytes": 91,
+          "sha256": "46f22e1827cf180bc111465ff4123a0c302820b396773c6346480e89e255f240"
+        },
+        "decode_picture": {
+          "address": 1140592,
+          "bytes": 155,
+          "sha256": "409dd9c795b0c5ee35b7c7ad97a0bfc86b9ed9cf9a372efcd5a038c326300f4d"
+        }
+      },
+      "stream_calls": {
+        "get": {
+          "address": 1041072,
+          "bytes": 252,
+          "sha256": "feecf74631563d20c12795cca7d4d4b09ca907c27e05f212c541517c7846c4bf"
+        },
+        "unget": {
+          "address": 1041600,
+          "bytes": 288,
+          "sha256": "db863e757a6edfb8302a993b7749c10fd0851159f30437ceb35d7288bee72398"
+        },
+        "put": {
+          "address": 1041328,
+          "bytes": 261,
+          "sha256": "d5345cab37e6b676950989bf043ab93d76b644236c4b873c646e104d1e9e9dec"
+        }
+      }
     }
   }
 }
