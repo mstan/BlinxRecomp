@@ -427,6 +427,41 @@
           ]
         }
       ]
+    },
+    "movie": {
+      "adapter": "cri-mpeg1-picture-v1",
+      "calls": {
+        "header": {
+          "address": 1140016,
+          "bytes": 392,
+          "sha256": "0640cf715e3fd79f8e0723a575180bbc3907b1a151bb6830603876ca15ac7370"
+        },
+        "picture": {
+          "address": 1133744,
+          "bytes": 192,
+          "sha256": "7f190633fc6f1f00d3a27a1c579d43aaa319353abea99ef33de65e308492dc71"
+        },
+        "start": {
+          "address": 1107440,
+          "bytes": 72,
+          "sha256": "9c43b43138827df9d492019e6cbb5f9bb601175e122275c420bb2090831dd278"
+        },
+        "stop": {
+          "address": 1106416,
+          "bytes": 69,
+          "sha256": "9816ca997ca181ea0f447f6619d90aa28606ca412553d22252aa4c03dbd352e0"
+        },
+        "get_frame": {
+          "address": 1078944,
+          "bytes": 242,
+          "sha256": "f1379bf9b8442dd196fef3342e630dece39d49194eef681db161be60004b0888"
+        },
+        "release_frame": {
+          "address": 1078224,
+          "bytes": 91,
+          "sha256": "46f22e1827cf180bc111465ff4123a0c302820b396773c6346480e89e255f240"
+        }
+      }
     }
   }
 }
