@@ -11,7 +11,7 @@ static unsigned numerator,denominator,adaptive,phase,phase_dirty=1,projection_se
 static unsigned frame_mode;
 static unsigned cover_active;
 enum { TUTORIAL_RING = 12 };
-static unsigned crystal_ring;
+static int wide_tutorial;
 static FILE *trace;
 static unsigned trace_count;
 static unsigned trace_ui_only,trace_ready;
@@ -222,12 +222,8 @@ static void draw(struct PilotTitleModDraw *draw)
     draw->x_scale=4.0f*d/(3.0f*n);draw->x_anchor=320;
     /* EA060 draws the cropped controller and HOLD/TAP label across the
      * lower HUD boundary. Its button pulse is already in the left strip.
-     * The crystal ring animates from a partial arc, so its bounds cannot
-     * identify which object it points at. Use the effect's actual center. */
+     * The crystal ring is placed separately at creation below. */
     if(mode()==9 && draw->default_target) {
-        if(crystal_ring && draw->caller==0x30c0a) {
-            draw->x_anchor=0;return;
-        }
         if(draw->caller==0x33811 && !draw->depth_test && draw->count==4 &&
            min_x>=41 && max_x<=171 && min_y>=273 && max_y<=403 &&
            (bound_resource(0x23b880) || bound_resource(0x23b940) || bound_resource(0x23b960) ||
@@ -372,17 +368,22 @@ static const struct PilotTitleMod *visual_open(const struct PilotTitleModHost *a
 static int title_function(struct PilotTitleModCall *call)
 {
     if(call->id==TUTORIAL_RING) {
-        if(call->phase)crystal_ring=(unsigned)call->scratch;
-        else {
-            /* EA926 specifies the first slot at (-250,180) in centered
-             * pixels. EA2F0 encodes each signed component in 2048 units.
-             * Only screen-space markers have the flag at +A. */
-            unsigned effect=call->arguments[0];
-            uint8_t screen;int16_t center[2];
-            call->scratch=crystal_ring;
-            read_data(effect+10,&screen,1);
-            read_data(effect+16,center,sizeof(center));
-            crystal_ring=screen && abs(center[0]+4000)<=1 && abs(center[1]-2880)<=1;
+        /* Only EA926 supplies the crystal queue marker. EA2F0 copies its
+         * caller's temporary position into the animated effect. Shift the
+         * center once by half the extra width, then restore that local. */
+        if(!wide_tutorial || call->caller!=0xea92b)return 0;
+        unsigned position=call->arguments[0];
+        if(!call->phase) {
+            float center[2];read_data(position,center,sizeof(center));
+            if(center[0]!=-250 || center[1]!=180 || call->arguments[2]!=1)return 0;
+            unsigned n,d;aspect(&n,&d);
+            if(n*3<=d*4)return 0;
+            float left=center[0]-(240.f*n/d-320.f);
+            if(!host->write_data(position,&left,4))fail("crystal cue position unavailable");
+            call->scratch=1;
+        } else if(call->scratch) {
+            const float x=-250;
+            if(!host->write_data(position,&x,4))fail("crystal cue restore failed");
         }
         return 0;
     }
@@ -395,6 +396,7 @@ const struct PilotTitleMod *pilot_title_mod_open(const struct PilotTitleModHost 
     const struct PilotTitleMod *visual=visual_open(api);
     cheats_configure();
     int visibility=visual && visual->transform;
+    wide_tutorial=visibility;
     if(!visibility && !no_time_limit && !more_stock && !infinite_controls)return visual;
     if(!api || api->abi!=PILOT_TITLE_MOD_ABI || strcmp(api->xbe_sha256,BLINX_SHA) || !api->invoke)
         fail("cheat title identity mismatch");
