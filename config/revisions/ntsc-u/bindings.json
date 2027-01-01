@@ -425,6 +425,14 @@
           "callers": [
             216803
           ]
+        },
+        {
+          "id": 12,
+          "address": 958064,
+          "bytes": 488,
+          "sha256": "427b8f44f5ffb0c0eeee00f5d2780a37969383a79d77af821274b89cc0fd366e",
+          "stack_bytes": 0,
+          "argument_bytes": 4
         }
       ]
     }

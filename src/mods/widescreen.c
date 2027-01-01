@@ -10,6 +10,8 @@ static const struct PilotTitleModHost *host;
 static unsigned numerator,denominator,adaptive,phase,phase_dirty=1,projection_seen,frame_aspect[2];
 static unsigned frame_mode;
 static unsigned cover_active;
+enum { TUTORIAL_RING = 12 };
+static unsigned crystal_ring;
 static FILE *trace;
 static unsigned trace_count;
 static unsigned trace_ui_only,trace_ready;
@@ -218,6 +220,21 @@ static void draw(struct PilotTitleModDraw *draw)
     unsigned n=frame_aspect[0],d=frame_aspect[1];
     if(cover_active)aspect(&n,&d);
     draw->x_scale=4.0f*d/(3.0f*n);draw->x_anchor=320;
+    /* EA060 draws the cropped controller and HOLD/TAP label across the
+     * lower HUD boundary. Its button pulse is already in the left strip.
+     * The crystal ring animates from a partial arc, so its bounds cannot
+     * identify which object it points at. Use the effect's actual center. */
+    if(mode()==9 && draw->default_target) {
+        if(crystal_ring && draw->caller==0x30c0a) {
+            draw->x_anchor=0;return;
+        }
+        if(draw->caller==0x33811 && !draw->depth_test && draw->count==4 &&
+           min_x>=41 && max_x<=171 && min_y>=273 && max_y<=403 &&
+           (bound_resource(0x23b880) || bound_resource(0x23b940) || bound_resource(0x23b960) ||
+            bound_resource(0x23b9a8) || bound_resource(0x23ba68) || bound_resource(0x23ba88))) {
+            draw->x_anchor=0;return;
+        }
+    }
     /* 1E1D0 draws the Round word and digit separately from h_select_round.
      * Keep both proportional, sharing the label slot's left edge as it
      * follows the stretched upper-right mechanical panel. The same atlas's
@@ -354,6 +371,21 @@ static const struct PilotTitleMod *visual_open(const struct PilotTitleModHost *a
 #include "visibility.inc"
 static int title_function(struct PilotTitleModCall *call)
 {
+    if(call->id==TUTORIAL_RING) {
+        if(call->phase)crystal_ring=(unsigned)call->scratch;
+        else {
+            /* EA926 specifies the first slot at (-250,180) in centered
+             * pixels. EA2F0 encodes each signed component in 2048 units.
+             * Only screen-space markers have the flag at +A. */
+            unsigned effect=call->arguments[0];
+            uint8_t screen;int16_t center[2];
+            call->scratch=crystal_ring;
+            read_data(effect+10,&screen,1);
+            read_data(effect+16,center,sizeof(center));
+            crystal_ring=screen && abs(center[0]+4000)<=1 && abs(center[1]-2880)<=1;
+        }
+        return 0;
+    }
     if(call->id==VISIBILITY_SPHERE)return visibility_function(call);
     return (no_time_limit || more_stock || infinite_controls)?cheat_function(call):0;
 }
