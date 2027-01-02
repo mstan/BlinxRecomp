@@ -10,6 +10,8 @@ static const struct PilotTitleModHost *host;
 static unsigned numerator,denominator,adaptive,phase,phase_dirty=1,projection_seen,frame_aspect[2];
 static unsigned frame_mode;
 static unsigned cover_active;
+enum { TUTORIAL_RING = 12 };
+static int wide_tutorial;
 static FILE *trace;
 static unsigned trace_count;
 static unsigned trace_ui_only,trace_ready;
@@ -218,6 +220,17 @@ static void draw(struct PilotTitleModDraw *draw)
     unsigned n=frame_aspect[0],d=frame_aspect[1];
     if(cover_active)aspect(&n,&d);
     draw->x_scale=4.0f*d/(3.0f*n);draw->x_anchor=320;
+    /* EA060 draws the cropped controller and HOLD/TAP label across the
+     * lower HUD boundary. Its button pulse is already in the left strip.
+     * The crystal ring is placed separately at creation below. */
+    if(mode()==9 && draw->default_target) {
+        if(draw->caller==0x33811 && !draw->depth_test && draw->count==4 &&
+           min_x>=41 && max_x<=171 && min_y>=273 && max_y<=403 &&
+           (bound_resource(0x23b880) || bound_resource(0x23b940) || bound_resource(0x23b960) ||
+            bound_resource(0x23b9a8) || bound_resource(0x23ba68) || bound_resource(0x23ba88))) {
+            draw->x_anchor=0;return;
+        }
+    }
     /* 1E1D0 draws the Round word and digit separately from h_select_round.
      * Keep both proportional, sharing the label slot's left edge as it
      * follows the stretched upper-right mechanical panel. The same atlas's
@@ -354,6 +367,26 @@ static const struct PilotTitleMod *visual_open(const struct PilotTitleModHost *a
 #include "visibility.inc"
 static int title_function(struct PilotTitleModCall *call)
 {
+    if(call->id==TUTORIAL_RING) {
+        /* Only EA926 supplies the crystal queue marker. EA2F0 copies its
+         * caller's temporary position into the animated effect. Shift the
+         * center once by half the extra width, then restore that local. */
+        if(!wide_tutorial || call->caller!=0xea92b)return 0;
+        unsigned position=call->arguments[0];
+        if(!call->phase) {
+            float center[2];read_data(position,center,sizeof(center));
+            if(center[0]!=-250 || center[1]!=180 || call->arguments[2]!=1)return 0;
+            unsigned n,d;aspect(&n,&d);
+            if(n*3<=d*4)return 0;
+            float left=center[0]-(240.f*n/d-320.f);
+            if(!host->write_data(position,&left,4))fail("crystal cue position unavailable");
+            call->scratch=1;
+        } else if(call->scratch) {
+            const float x=-250;
+            if(!host->write_data(position,&x,4))fail("crystal cue restore failed");
+        }
+        return 0;
+    }
     if(call->id==VISIBILITY_SPHERE)return visibility_function(call);
     return (no_time_limit || more_stock || infinite_controls)?cheat_function(call):0;
 }
@@ -363,6 +396,7 @@ const struct PilotTitleMod *pilot_title_mod_open(const struct PilotTitleModHost 
     const struct PilotTitleMod *visual=visual_open(api);
     cheats_configure();
     int visibility=visual && visual->transform;
+    wide_tutorial=visibility;
     if(!visibility && !no_time_limit && !more_stock && !infinite_controls)return visual;
     if(!api || api->abi!=PILOT_TITLE_MOD_ABI || strcmp(api->xbe_sha256,BLINX_SHA) || !api->invoke)
         fail("cheat title identity mismatch");
